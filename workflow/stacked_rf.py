@@ -8,6 +8,7 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold, train_test_split
+from constants import RANDOM_STATE
 
 from constants import (
     ID_COLUMN,
@@ -34,7 +35,7 @@ def run_layer_one_random_forest(
     run_number,
 ):
     model = RandomForestClassifier(
-        random_state=42,
+        random_state=RANDOM_STATE,
         n_estimators=settings_input.n_estimators,
         class_weight=settings_input.class_weight,
         max_depth=settings_input.max_depth,
@@ -97,7 +98,7 @@ def run_layer_one_random_forest(
 
 def get_stratified_split(preprocessed_data):
     skf = StratifiedKFold(
-        n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=42
+        n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=RANDOM_STATE
     )
     stratify_col = preprocessed_data.merged_input[ORGANISM_COLUMN]
     return skf, stratify_col
@@ -312,7 +313,7 @@ def compute_oof_predictions(
 ):
     proba_train_target = pd.DataFrame([])
     proba_test_list = []
-    skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=42)
+    skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=RANDOM_STATE)
     run_counter = 0
     # Add additional train data if necessary for splitting. Train data has no effect on prediction.
     if (
@@ -339,7 +340,7 @@ def compute_oof_predictions(
         X_val = X_val.drop(ID_COLUMN, axis=1)
         X_tr = X_tr.drop(ID_COLUMN, axis=1)
 
-        (fold_val_pred, fold_test_pred) = run_layer_one_random_forest(
+        fold_val_pred, fold_test_pred = run_layer_one_random_forest(
             X_tr, y_tr, X_val, y_val, X_test_target, target, rf_settings, run_counter
         )
 
@@ -362,22 +363,23 @@ def split_sets_for_stacked(X, y):
             y,
             test_size=config.TEST_SIZE,  # Not splitting further, just rebalancing
             stratify=X[ORGANISM_COLUMN],
+            random_state=RANDOM_STATE,
         )
     elif config.SPLIT_STRATEGY.name == SplitStrategy.RANDOM.name:
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=config.TEST_SIZE, random_state=42
+            X, y, test_size=config.TEST_SIZE, random_state=RANDOM_STATE
         )
     elif config.SPLIT_STRATEGY.name == SplitStrategy.CLUSTER.name:
         # ID_COLUMN shall not be used to cluster
         X_clustering = X.drop(columns=[ID_COLUMN])  # Or multiple columns
 
         cluster_labels = KMeans(
-            n_clusters=int(len(X) / 10), random_state=42
+            n_clusters=int(len(X) / 10), random_state=RANDOM_STATE
         ).fit_predict(X_clustering)
 
         unique_clusters = np.unique(cluster_labels)
         train_clusters, test_clusters = train_test_split(
-            unique_clusters, test_size=config.TEST_SIZE, random_state=42
+            unique_clusters, test_size=config.TEST_SIZE, random_state=RANDOM_STATE
         )
         train_idx = np.isin(cluster_labels, train_clusters)
         test_idx = np.isin(cluster_labels, test_clusters)

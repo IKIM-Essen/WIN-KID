@@ -3,6 +3,7 @@ import os
 import pandas as pd
 from constants import ORGANISM_COLUMN
 from constants import MODEL_FOLDER
+from constants import RANDOM_STATE
 
 import config
 import utils
@@ -37,18 +38,19 @@ def split_train_test(merged_filtered_input, X, y):
             y,
             test_size=config.TEST_SIZE,  # Not splitting further, just rebalancing
             stratify=X[ORGANISM_COLUMN],
+            random_state=RANDOM_STATE,
         )
     elif config.SPLIT_STRATEGY.name == SplitStrategy.RANDOM.name:
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=config.TEST_SIZE, random_state=42
+            X, y, test_size=config.TEST_SIZE, random_state=RANDOM_STATE
         )
     elif config.SPLIT_STRATEGY.name == SplitStrategy.CLUSTER.name:
         cluster_labels = KMeans(
-            n_clusters=int((len(merged_filtered_input) / 10)), random_state=42
+            n_clusters=int((len(merged_filtered_input) / 10)), random_state=RANDOM_STATE
         ).fit_predict(X)
         unique_clusters = np.unique(cluster_labels)
         train_clusters, test_clusters = train_test_split(
-            unique_clusters, test_size=config.TEST_SIZE, random_state=42
+            unique_clusters, test_size=config.TEST_SIZE, random_state=RANDOM_STATE
         )
         train_idx = np.isin(cluster_labels, train_clusters)
         test_idx = np.isin(cluster_labels, test_clusters)
@@ -73,7 +75,7 @@ def run_random_forest(
     settings_input,
 ):
     model = RandomForestClassifier(
-        random_state=42,
+        random_state=RANDOM_STATE,
         n_estimators=settings_input.n_estimators,
         class_weight=settings_input.class_weight,
         max_depth=settings_input.max_depth,
@@ -132,18 +134,20 @@ def run_random_forest(
 def get_split_iterator(X, stratify_col):
     if config.SPLIT_STRATEGY.name == SplitStrategy.STRATIFY.name:
         return StratifiedKFold(
-            n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=42
+            n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=RANDOM_STATE
         ).split(X, stratify_col)
     elif config.SPLIT_STRATEGY.name == SplitStrategy.RANDOM.name:
         return KFold(
-            n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=42
+            n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=RANDOM_STATE
         ).split(X)
     elif config.SPLIT_STRATEGY.name == SplitStrategy.CLUSTER.name:
         cluster_labels = KMeans(
-            n_clusters=int(len(X) / 10), random_state=42
+            n_clusters=int(len(X) / 10), random_state=RANDOM_STATE
         ).fit_predict(X)
         unique_clusters = np.unique(cluster_labels)
-        kf = KFold(n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=42)
+        kf = KFold(
+            n_splits=config.NUMBER_OF_FOLDS, shuffle=True, random_state=RANDOM_STATE
+        )
         return (
             (
                 np.where(np.isin(cluster_labels, unique_clusters[train_idx]))[0],

@@ -412,3 +412,4 @@ def save_prediction_results(dataset_input, preprocessed_input, rf_results_input)
     new_path = path.parent / f"Result_{path.name}"
     pred_df.to_csv(new_path, index=False)
     print(pred_df)
+    print("Saved at: " + str(new_path))

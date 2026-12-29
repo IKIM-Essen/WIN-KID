@@ -12,6 +12,7 @@ MODEL_FOLDER = "rf_models/"
 W2V_MODEL_PATH = (
     "/groups/ds/Win-KID/development/WIN-KID/WIN-KID/rf_models/w2v_model/w2v_model.bin"
 )
+RANDOM_STATE = 42
 
 GFF_COLUMNS = [
     "SeqID",

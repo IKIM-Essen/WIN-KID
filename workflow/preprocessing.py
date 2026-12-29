@@ -5,6 +5,7 @@
 import os
 import re
 import logging
+from pathlib import Path
 from dataclasses import dataclass, field
 from warnings import simplefilter
 from itertools import combinations
@@ -368,7 +369,7 @@ class DataLoader:
         ]
         for col in names:
             if col not in input_phenotype.columns:
-                input_phenotype[col] = 0
+                input_phenotype[col] = "NA"
         for col in input_phenotype.columns:
             if col not in names and col != ID_COLUMN:
                 input_phenotype.drop(columns=[col])
