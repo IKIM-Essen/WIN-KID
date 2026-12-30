@@ -88,6 +88,9 @@ def process(dataset_list_input):
     else:
         raise ValueError("Model strategy is invalid")
 
+    if config.EXECUTION_MODE == ExecutionMode.SAVE_TRAINED:
+        preprocessing.save_organism_mapping(preprocessed_data_input.organism_mapping)
+
     # Save Evaluation
     if config.EXECUTION_MODE != ExecutionMode.PREDICT_AND_SAVE:
         utils.per_organism_evaluation_to_csv(per_organism_results)

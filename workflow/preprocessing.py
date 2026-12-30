@@ -27,8 +27,40 @@ simplefilter(action="ignore", category=pd.errors.PerformanceWarning)
 
 GFF_DIR = "resources/genotype"
 MIN_SAMPLES_PER_ORG = 70
+ORGANISM_MAPPING_PATH = Path(MODEL_FOLDER) / "organism_mapping.csv"
 
 logger = logging.getLogger(__name__)
+
+
+def save_organism_mapping(mapping):
+    pd.DataFrame(mapping.items(), columns=["Code", "Organism"]).to_csv(
+        ORGANISM_MAPPING_PATH, index=False
+    )
+
+
+def load_organism_mapping(phenotypes):
+    table = pd.read_csv(
+        ORGANISM_MAPPING_PATH,
+        dtype={"Code": int, "Organism": str},
+        keep_default_na=False,
+    )
+    mapping = dict(zip(table["Code"], table["Organism"]))
+    lookup = {name: code for code, name in mapping.items()}
+    codes = {}
+    for index, name in phenotypes[ORGANISM_COLUMN].items():
+        try:
+            codes[index] = lookup[str(name)]
+        except KeyError:
+            logger.error(
+                "Skipping sample %s: unknown organism %r",
+                phenotypes.at[index, ID_COLUMN],
+                name,
+            )
+    if not codes:
+        raise ValueError("No samples with known organisms remain.")
+    result = phenotypes.loc[list(codes)].copy()
+    result[ORGANISM_COLUMN] = list(codes.values())
+    return result.reset_index(drop=True), mapping
 
 
 def extract_gene_attribute(attribute_string, key):
@@ -380,10 +412,7 @@ class DataLoader:
                 input_phenotype[col].map(RESISTANCE_MAPPING).fillna(-1).astype(int)
             )
 
-        # Encode Organism Code
-        organism_cat = input_phenotype[ORGANISM_COLUMN].astype("category")
-        input_phenotype[ORGANISM_COLUMN] = organism_cat.cat.codes
-        organism_mapping = dict(enumerate(organism_cat.cat.categories))
+        input_phenotype, organism_mapping = load_organism_mapping(input_phenotype)
 
         self.merged_input = pd.merge(
             input_phenotype, input_genotype, on=ID_COLUMN, how="inner"
