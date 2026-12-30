@@ -16,9 +16,8 @@ from constants import RESISTANCE_MAPPING
 from constants import ID_COLUMN
 from constants import ORGANISM_COLUMN
 from constants import MODEL_FOLDER
-from config import EXECUTION_MODE, FASTA_DIR
+from config import EXECUTION_MODE
 from execution_modes import ExecutionMode
-import random
 
 simplefilter(action="ignore", category=pd.errors.PerformanceWarning)
 

@@ -79,9 +79,6 @@ Key takeaways:
 
 For questions, please contact the WIN-KID team at [IKIM Essen](https://www.ikim.uk-essen.de/groups/ds).  
 
-## ToDos
-
-
 ## Funding
 
 <img src="resources/images/funding.png" alt="Funding" width="300"/>
