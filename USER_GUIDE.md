@@ -27,11 +27,12 @@ Predict antibiogram for PATRIC samples on prepareddata and trained models:
   - Add the paths to the data records that shall be processed to `resources/settings/DataPaths.csv`
   - Run `python workflow/controller.py resources/settings/DataPaths.csv`
 - Train models and save them for later predictions:
-  - Set `EXECUTION_MODE = Execution_Mode.SAVE_TRAINED` in the `config.py`
+  - Set `EXECUTION_MODE = ExecutionMode.SAVE_TRAINED` in `workflow/config.py`.
   - Add the paths to the data records that shall be processed to `resources/settings/DataPaths.csv`
   - Run `python workflow/controller.py resources/settings/DataPaths.csv`
+  - Both RF variants save the preprocessing mapping to `rf_models/organism_mapping.csv`. The `Code` column contains the numeric encoding and `Organism` contains the original `Organism_Code` value. Each training run in `SAVE_TRAINED` replaces this file.
 - Make predictions with earlier saved models:
-  - Set `EXECUTION_MODE = Execution_Mode.PREDICT_ON_SAVED` in the `config.py`
+  - `PREDICT_AND_SAVE` and `PREDICT_AND_EVALUATE` load the mapping saved with the models. Unknown organisms are logged as errors and their samples are skipped. A missing mapping file or no remaining known samples stops the run.
   - Add the paths to the data records that shall be processed to `resources/settings/DataPaths.csv`. The csv corresponding to `PathToCsv` only needs to hold `Sample_ID_IfH` and `Organism_Code`
   - Run `python workflow/controller.py resources/settings/DataPaths.csv`
 
@@ -66,3 +67,12 @@ Relies on two RF layers for prediction
 - The real result csv file needs to contain resistance classification to perform that
 - UME test data: `/groups/ds/Win-KID/UKM_Sciebo/Essen_Isolates/subset_0125_UME_Paper`
 - UKM test data: `/groups/ds/Win-KID/UKM_Sciebo/Retrospective_Dec22-Jul24_all-species/subset_retro_UKM_Paper`
+
+#### Very major and major error rates
+
+Both rates are calculated per antibiotic. For these metrics, S (susceptible, standard dosing regimen) and I (susceptible, increased exposure) are grouped as susceptible.
+
+- **Very major error (VME) rate** is the percentage of reference-resistant (R) samples incorrectly predicted as S or I.
+- **Major error (ME) rate** is the percentage of reference-susceptible (S or I) samples incorrectly predicted as R.
+
+If the corresponding reference group is empty, the rate is undefined (`NaN`).

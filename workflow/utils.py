@@ -141,15 +141,23 @@ def generate_result(target_col, y_test_col, y_score_col, y_pred_col, feat_import
 def calc_very_major_errors(y_test_col, y_pred_col):
     mask = (y_test_col == 3) & np.isin(y_pred_col, [1, 2])
     count = mask.sum()
-    percentage_vme = count / len(y_test_col) * 100
-    return percentage_vme
+    resistant_count = (y_test_col == 3).sum()
+
+    if resistant_count == 0:
+        return np.nan
+
+    return count / resistant_count * 100
 
 
 def calc_major_errors(y_test_col, y_pred_col):
     mask = (y_pred_col == 3) & np.isin(y_test_col, [1, 2])
     count = mask.sum()
-    percentage_all = count / len(y_test_col) * 100
-    return percentage_all
+    susceptible_count = np.isin(y_test_col, [1, 2]).sum()
+
+    if susceptible_count == 0:
+        return np.nan
+
+    return count / susceptible_count * 100
 
 
 def evaluate_per_organism(y_pred, y_true, organism_codes, y_score, target_name):
