@@ -44,7 +44,7 @@ Our main goals are:
 
 ## 📊 Results
 
-Our experiments demonstrate that the stacked Random Forest approach (**stackPred**) improves AMR prediction compared to a simple one-layer model.  
+Our experiments demonstrate that the stacked Random Forest approach (**stackPredAMR**) improves AMR prediction compared to a simple one-layer model.
 The method successfully captured inter-antibiotic relationships and achieved consistently strong performance across most antibiotics.  
 
 Key takeaways:
@@ -55,6 +55,16 @@ Key takeaways:
 
 ![alt text](resources/images/ROC_Imipenem.png)
 
+## 📚 Publications
+
+### Original publication
+
+[stackPredAMR—a stacked random forest approach improves AMR phenotype prediction for multiple species and antimicrobial agents](https://doi.org/10.1093/bioadv/vbag153). *Bioinformatics Advances* (2026).
+
+### Publications using stackPredAMR
+
+- [StackPred: AI-Boosted AMR Phenotype Prediction for Multiple Species and Antimicrobial Agents](https://www.emjreviews.com/microbiology-infectious-diseases/abstract/stackpred-ai-boosted-amr-phenotype-prediction-for-multiple-species-and-antimicrobial-agents-j10126/). *European Medical Journal* (abstract).
+- [Rethinking Machine Learning-Based AMR Prediction: When Antimicrobial Susceptibility Testing Device-Associated Variability Rivals Model Error](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2026.2042989/abstract#supplementaryMaterial). *Frontiers in Microbiology*.
 
 ## 📂 Repository Structure
 

@@ -4,18 +4,34 @@
 
 import os
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import config
+from execution_modes import ExecutionMode
+import preprocessing
 import pandas as pd
-import random_forest
+import utils
+import controller
 
 
 class TestRandomForest(unittest.TestCase):
+    # The prediction fixture contains sample IDs and organisms, but no AST labels.
+    @patch.object(config, "EXECUTION_MODE", ExecutionMode.PREDICT_AND_SAVE)
+    @patch.object(preprocessing, "EXECUTION_MODE", ExecutionMode.PREDICT_AND_SAVE)
+    @patch.object(config, "STACK_MODEL", True)
+    @patch.object(config, "CROSS_VALIDATE", False)
     def test_process(self):
 
-        dataset_list = random_forest.load_dataset_paths(
+        dataset_list = utils.load_dataset_paths(
             "resources/test_data/random_forest_TestSet/DataPaths_predict.csv"
         )
 
-        random_forest.process(dataset_list)
+        # Bundled models predate the mapping file. Supply a test-only fixture.
+        with TemporaryDirectory() as tmp, patch.object(
+            preprocessing, "ORGANISM_MAPPING_PATH", os.path.join(tmp, "mapping.csv")
+        ):
+            preprocessing.save_organism_mapping({0: "ECO", 1: "EKP", 2: "PTX"})
+            controller.process(dataset_list)
 
         output_path = (
             "resources/test_data/random_forest_TestSet/Result_BVBCR_use_case.csv"
