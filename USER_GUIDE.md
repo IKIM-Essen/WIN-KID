@@ -16,14 +16,14 @@
 
 ### Stacked Random Forest Example
 Predict antibiogram for PATRIC samples on prepareddata and trained models:
-- Set `MODE = Execution_Mode.PREDICT_ON_SAVED` in the `config.py`
+- Set `EXECUTION_MODE = ExecutionMode.PREDICT_AND_SAVE` in the `config.py`
 - Run `python workflow/controller.py resources/settings/DataPaths_predict.csv`
 - See result at `resources/DataSets/BVBRC_use_case/Result_BVBCR_use_case.csv`
 
 ### Stacked Random Forest Instructions
 - Set `STACK_MODEL = True` in the `config.py`
 - Train and Test:
-  - Set `EXECUTION_MODE = Execution_Mode.TRAIN_TEST` in the `config.py`
+  - Set `EXECUTION_MODE = ExecutionMode.TRAIN_TEST` in the `config.py`
   - Add the paths to the data records that shall be processed to `resources/settings/DataPaths.csv`
   - Run `python workflow/controller.py resources/settings/DataPaths.csv`
 - Train models and save them for later predictions:
@@ -32,21 +32,22 @@ Predict antibiogram for PATRIC samples on prepareddata and trained models:
   - Run `python workflow/controller.py resources/settings/DataPaths.csv`
   - Both RF variants save the preprocessing mapping to `rf_models/organism_mapping.csv`. The `Code` column contains the numeric encoding and `Organism` contains the original `Organism_Code` value. Each training run in `SAVE_TRAINED` replaces this file.
 - Make predictions with earlier saved models:
+  - Set `EXECUTION_MODE = ExecutionMode.PREDICT_AND_SAVE` in `workflow/config.py`.
   - `PREDICT_AND_SAVE` and `PREDICT_AND_EVALUATE` load the mapping saved with the models. Unknown organisms are logged as errors and their samples are skipped. A missing mapping file or no remaining known samples stops the run.
   - Add the paths to the data records that shall be processed to `resources/settings/DataPaths.csv`. The csv corresponding to `PathToCsv` only needs to hold `Sample_ID_IfH` and `Organism_Code`
   - Run `python workflow/controller.py resources/settings/DataPaths.csv`
 
 ### Stacked Random Forest Architecture
 Relies on two RF layers for prediction
-- Test and training data sets are split once at the beginning
+- All antibiotics share the same train/test split within each evaluation fold
 - Layer 1:
   - Input: pre-processed data
   - For each AB one RF model
-  - The models are validated using out-of-fold iterations -> Test data is split into test and validation data
+  - Five internal folds generate out-of-fold predictions on the training set. Test probabilities are the median across the five models.
   - Output: Probabilities for each class (S/I/R)
 - The Layer 1 results for each AB are combined
 - Layer 2:
-  - Input: combined input of Layer 1
+  - Input: combined probabilities from Layer 1 and the organism code
   - For each AB one RF model
   - Output: The class with the highest probability according to the Layer 2
 
@@ -57,13 +58,12 @@ Relies on two RF layers for prediction
 - Combination of multiple ABs is not possible with only one layer, because not all AB resistances are known for any sample and `NaN` is not supported as target value
 
 ### One Layer Random Forest
-- Set `STACK_MODEL = False` and `EXECUTION_MODE` according to the desired outcome(see stacked RF) in the `config.py`
+- Set `STACK_MODEL = False` and `EXECUTION_MODE = ExecutionMode.TRAIN_TEST` in `config.py` for evaluation
 - Add the paths to the data records that are processed to the `resources/settings/DataPaths.csv`
-- The starting point is the class `controller.py` which is used as follows:
-`python workflow/controller.py resources/settings/DataPaths_local.csv`
+- Run `python workflow/controller.py resources/settings/DataPaths.csv`
 
 ### Evaluate Prediction
-- Set `EVALUATE_PREDICTION` to true if predicted and real results shall be compared
+- Set `STACK_MODEL = True` and `EXECUTION_MODE = ExecutionMode.PREDICT_AND_EVALUATE` in `config.py` to evaluate saved models against reference results
 - The real result csv file needs to contain resistance classification to perform that
 - UME test data: `/groups/ds/Win-KID/UKM_Sciebo/Essen_Isolates/subset_0125_UME_Paper`
 - UKM test data: `/groups/ds/Win-KID/UKM_Sciebo/Retrospective_Dec22-Jul24_all-species/subset_retro_UKM_Paper`

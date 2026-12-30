@@ -399,12 +399,9 @@ class DataLoader:
             )
             for col in input_phenotype.columns
         ]
-        for col in names:
-            if col not in input_phenotype.columns:
-                input_phenotype[col] = "NA"
-        for col in input_phenotype.columns:
-            if col not in names and col != ID_COLUMN:
-                input_phenotype.drop(columns=[col])
+        input_phenotype = input_phenotype.reindex(
+            columns=[ID_COLUMN, ORGANISM_COLUMN, *names], fill_value="NA"
+        )
 
         # Encode target values as specific ints
         for col in input_phenotype.columns[2:]:

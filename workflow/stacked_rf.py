@@ -144,7 +144,7 @@ def prepare_first_layer(preprocessed_data):
 
     if (
         config.EXECUTION_MODE != ExecutionMode.PREDICT_AND_SAVE
-        or config.EXECUTION_MODE != ExecutionMode.PREDICT_AND_EVALUATE
+        and config.EXECUTION_MODE != ExecutionMode.PREDICT_AND_EVALUATE
     ):
         # Drop rows of Organisms that occur only once
         value_counts = preprocessed_data.merged_input[ORGANISM_COLUMN].value_counts()
